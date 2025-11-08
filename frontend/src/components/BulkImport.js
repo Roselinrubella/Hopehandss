@@ -1,0 +1,46 @@
+import React, { useState } from 'react';
+import axiosInstance from '../api/axios';
+
+const BulkImport = () => {
+    const [file, setFile] = useState(null);
+    const [message, setMessage] = useState('');
+
+    const handleFileChange = (e) => {
+        setFile(e.target.files[0]);
+    };
+
+    const handleSubmit = async (e) => {
+        e.preventDefault();
+        if (!file) {
+            setMessage('Please select a file to upload.');
+            return;
+        }
+
+        const formData = new FormData();
+        formData.append('file', file);
+
+        try {
+            const response = await axiosInstance.post('/volunteers/bulk_import/', formData, {
+                headers: {
+                    'Content-Type': 'multipart/form-data',
+                },
+            });
+            setMessage(response.data.message);
+        } catch (error) {
+            setMessage(error.response ? error.response.data.error : 'An error occurred.');
+        }
+    };
+
+    return (
+        <div>
+            <h2>Bulk Import</h2>
+            <form onSubmit={handleSubmit}>
+                <input type="file" onChange={handleFileChange} accept=".csv" />
+                <button type="submit">Upload</button>
+            </form>
+            {message && <p>{message}</p>}
+        </div>
+    );
+};
+
+export default BulkImport;
